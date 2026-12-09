@@ -25,7 +25,7 @@ minimize, data directory, errors) and M2 (single instance).
 - [ ] Workspace and CI with the siblings' rules; crates `pragma_platform_core` (events, ids,
       errors, configs; layer 0), `pragma_platform_winit` (the backend; layer 1),
       `pragma_platform_test` (the scripted backend; layer 1), the facade `pragma_platform` (2)
-- [ ] **Owner decision:** confirm the `winit` backend (DECISIONS #3)
+- [x] **Owner decision:** the `winit` backend confirmed (DECISIONS #3)
 - [ ] Architecture document: the API, the event model, threading (main thread only), the
       backend boundary
 
