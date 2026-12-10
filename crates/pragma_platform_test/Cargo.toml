@@ -1,0 +1,19 @@
+[package]
+name = "pragma_platform_test"
+description = "The headless scripted backend of the pragma platform layer: windows without an OS, events injected by tests"
+readme = "README.md"
+documentation = "https://docs.rs/pragma_platform_test"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+pragma_platform_core = { workspace = true }
+
+[lints]
+workspace = true
