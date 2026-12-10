@@ -43,11 +43,13 @@ impl DataDirConvention {
     /// use std::path::PathBuf;
     /// use pragma_platform_core::DataDirConvention;
     ///
+    /// // A relative value is ignored, so `$HOME` must be absolute on the host (a drive on Windows).
+    /// let home = if cfg!(windows) { r"C:\Users\ada" } else { "/home/ada" };
     /// let base = DataDirConvention::Xdg.base_dir(|name| match name {
-    ///     "HOME" => Some("/home/ada".into()),
+    ///     "HOME" => Some(home.into()),
     ///     _ => None,
     /// })?;
-    /// assert_eq!(base, PathBuf::from("/home/ada/.local/share"));
+    /// assert_eq!(base, PathBuf::from(home).join(".local").join("share"));
     /// # Ok::<(), pragma_platform_core::PlatformError>(())
     /// ```
     pub fn base_dir(self, var: impl Fn(&str) -> Option<OsString>) -> PlatformResult<PathBuf> {
@@ -176,6 +178,15 @@ pub fn create_data_dir(base: &Path, app_id: &str) -> PlatformResult<PathBuf> {
 mod tests {
     use super::*;
 
+    /// An absolute path on the host: `is_absolute` follows the host's rules, so the XDG tests
+    /// need a drive on Windows.
+    const DATA: &str = if cfg!(windows) { r"C:\data" } else { "/data" };
+    const HOME: &str = if cfg!(windows) {
+        r"C:\home\a"
+    } else {
+        "/home/a"
+    };
+
     fn env<'a>(pairs: &'a [(&'a str, &'a str)]) -> impl Fn(&str) -> Option<OsString> + 'a {
         move |name| {
             pairs
@@ -188,17 +199,17 @@ mod tests {
     #[test]
     fn xdg_prefers_data_home() {
         let base = DataDirConvention::Xdg
-            .base_dir(env(&[("XDG_DATA_HOME", "/data"), ("HOME", "/home/a")]))
+            .base_dir(env(&[("XDG_DATA_HOME", DATA), ("HOME", HOME)]))
             .unwrap();
-        assert_eq!(base, PathBuf::from("/data"));
+        assert_eq!(base, PathBuf::from(DATA));
     }
 
     #[test]
     fn xdg_ignores_relative_data_home() {
         let base = DataDirConvention::Xdg
-            .base_dir(env(&[("XDG_DATA_HOME", "rel"), ("HOME", "/home/a")]))
+            .base_dir(env(&[("XDG_DATA_HOME", "rel"), ("HOME", HOME)]))
             .unwrap();
-        assert_eq!(base, PathBuf::from("/home/a/.local/share"));
+        assert_eq!(base, PathBuf::from(HOME).join(".local").join("share"));
         let err = DataDirConvention::Xdg
             .base_dir(env(&[("HOME", "")]))
             .unwrap_err();
