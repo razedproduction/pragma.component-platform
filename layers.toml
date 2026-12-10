@@ -1,0 +1,24 @@
+# Workspace layers. A crate may depend only on crates of a strictly lower layer.
+# Exceptions go into [allow], each with an entry in DECISIONS.md.
+# Checked by: python tools/audit_workspace.py .
+
+# Crates where unsafe is allowed. Empty: the OS FFI stays inside winit and its dependencies
+# (DECISIONS.md #9, #11).
+unsafe_allowed = []
+
+[crates]
+pragma_platform_core  = 0   # events, ids, geometry, configs, errors, handles, data_dir, the backend trait
+pragma_platform_winit = 1   # the winit backend (DECISIONS #3)
+pragma_platform_test  = 1   # ScriptedPlatform, the headless backend (DECISIONS #8)
+pragma_platform       = 2   # the facade
+
+[allow]
+
+# The `unsafe` budget: the exact number of occurrences of the keyword in a file's code and the
+# decisions that allowed them. Growth only with a new entry in DECISIONS.md.
+[unsafe_budget]
+
+# Deliberately accepted exceptions to the "no C/C++" rule.
+[purity.accepted]
+wayland-backend = "via winit's Wayland backend: `cc` is a build dependency, run only under its `log` feature, which is off (the CI audit job fails if it turns on); libwayland is loaded at run time (`dlopen`), nothing is compiled or linked (DECISIONS.md #10, #11)"
+android-activity = "via winit, a dependency for Android targets only: not in the graph of the supported targets (deny.toml), never built (DECISIONS.md #11)"
