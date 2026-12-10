@@ -1,0 +1,20 @@
+[package]
+name = "pragma_platform_core"
+description = "The data of the pragma platform layer: window ids, events, configs, errors, handles, the backend trait"
+readme = "README.md"
+documentation = "https://docs.rs/pragma_platform_core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+raw-window-handle = { workspace = true }
+thiserror = { workspace = true }
+
+[lints]
+workspace = true
