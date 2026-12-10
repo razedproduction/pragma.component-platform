@@ -10,8 +10,11 @@ to [pragma_rhi](https://github.com/razedproduction/pragma.component-rhi)), no in
 
 ## Status
 
-**0.0.1: design (M0).** The first milestone is the editor slice of the ecosystem's editor-first
-plan (pragma.engine `docs/roadmap.md`, stage E0). See the [roadmap](docs/roadmap.md).
+**0.1.0: the editor slice (M1).** Windows, the runner-friendly `pump`, events as data, DPI,
+`raw-window-handle` handles, focus and minimize, cursor grab, the per-user data directory and the
+headless `ScriptedPlatform` — what stage E0 of the ecosystem's editor-first plan
+(pragma.engine `docs/roadmap.md`) needs. Clipboard, IME, file drops, monitors and fullscreen
+come with M2. See the [roadmap](docs/roadmap.md).
 
 ## Place in the stack
 
@@ -22,14 +25,20 @@ pragma_rhi                    surfaces from raw-window-handle
 OS                            Win32 (Windows), Wayland and X11 (Linux)
 ```
 
-## A sketch (M1)
+## Usage
+
+```toml
+[dependencies]
+pragma_platform = { git = "https://github.com/razedproduction/pragma.component-platform" }
+```
 
 ```rust
-use pragma_platform::{Platform, PlatformConfig, PlatformEvent, WindowConfig};
+use pragma_platform::prelude::*;
+use pragma_platform::{Platform, PlatformConfig};
 
-let mut platform = Platform::new(PlatformConfig::default())?;      // main thread only
-let window = platform.create_window(WindowConfig::new("pragma"))?;
-let surface = device.create_surface(platform.window_handles(window)?)?;   // pragma_rhi
+let mut platform = Platform::new(&PlatformConfig::default())?;     // main thread only
+let window = platform.create_window(&WindowConfig::new("pragma"))?;
+let surface = instance.create_surface(platform.window_handles(window)?)?;  // pragma_rhi
 loop {
     let events = platform.pump(timeout)?;                           // non-blocking, data only
     for event in events.iter() {
@@ -43,15 +52,36 @@ loop {
 }
 ```
 
+Tests and CI use the headless `ScriptedPlatform` (feature `scripted`) with the same
+`PlatformBackend` API: windows without an OS, events injected by the test. A runnable example:
+`cargo run -p pragma_platform --example window`.
+
+## Crates
+
+| Crate | Layer | Purpose |
+|---|---|---|
+| `pragma_platform_core` | 0 | events, ids, configs, errors, handles, `data_dir`, the `PlatformBackend` trait |
+| `pragma_platform_winit` | 1 | the OS backend over `winit` (Win32, Wayland, X11) |
+| `pragma_platform_test` | 1 | `ScriptedPlatform`, the headless backend |
+| `pragma_platform` | 2 | the facade |
+
 ## Design
 
+- [Architecture](docs/architecture.md)
 - [Roadmap](docs/roadmap.md)
 - [Decision log](DECISIONS.md)
+- [Contributing](CONTRIBUTING.md), [Changelog](CHANGELOG.md)
 
 ## Reliability
 
-The ecosystem's rules: pure Rust (no C/C++ compiled into the tree), no panics in the library,
-typed `#[non_exhaustive]` errors, CI on Windows and Linux.
+The ecosystem's rules: pure Rust (no C/C++ compiled into the tree; the system window libraries
+are loaded at run time, DECISIONS #10, #11), no `unsafe` in any crate, no panics in the library
+(backend panics are caught and reported), typed `#[non_exhaustive]` errors with stable codes, CI
+on Windows and Linux (window tests under Xvfb and a headless Wayland compositor). Toolchain
+1.99.0, MSRV 1.88.
+
+On Linux the run time needs libwayland-client or libX11/libxcb, libxkbcommon(-x11), libXcursor,
+libXi and libXrandr — the libraries every desktop has.
 
 ## Platforms
 

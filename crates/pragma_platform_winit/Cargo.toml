@@ -1,0 +1,25 @@
+[package]
+name = "pragma_platform_winit"
+description = "The winit backend of the pragma platform layer: Win32, Wayland and X11 windows behind the pragma platform API"
+readme = "README.md"
+documentation = "https://docs.rs/pragma_platform_winit"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+pragma_platform_core = { workspace = true }
+winit = { workspace = true }
+
+[[test]]
+name = "windows"
+# Window tests own the main thread (the OS event loop exists once per process).
+harness = false
+
+[lints]
+workspace = true
