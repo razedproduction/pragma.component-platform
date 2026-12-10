@@ -1,0 +1,39 @@
+[package]
+name = "pragma_platform"
+description = "The pure-Rust platform layer of the pragma engine: windows, the OS event loop as data, DPI and surface handles for Windows and Linux"
+readme = "README.md"
+documentation = "https://docs.rs/pragma_platform"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[features]
+default = ["winit"]
+# The OS backend (DECISIONS #3): `Platform`.
+winit = ["dep:pragma_platform_winit"]
+# The headless backend for tests (DECISIONS #8): `ScriptedPlatform`.
+scripted = ["dep:pragma_platform_test"]
+
+[dependencies]
+pragma_platform_core = { workspace = true }
+pragma_platform_winit = { workspace = true, optional = true }
+pragma_platform_test = { workspace = true, optional = true }
+
+[[example]]
+name = "window"
+required-features = ["winit"]
+
+[package.metadata.docs.rs]
+all-features = true
+
+[lints]
+workspace = true
+
+[[test]]
+name = "runner"
+required-features = ["scripted"]
