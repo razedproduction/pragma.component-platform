@@ -89,6 +89,17 @@ What the editor needs after its shell (stages E3–E4).
   Review question: how should the editor expose import when a compositor backend delivers
   no file events? The pinned Wayland implementation has no matching event producer.
 
+### E4 step 1 dependency follow-up — 2026-12-17
+
+- [Range from bde02f6](https://github.com/razedproduction/pragma.component-platform/compare/bde02f6...codex/e4-file-drop).
+  Only the locked version and checksum of owned_ttf_parser changed. No API or feature changes.
+- Windows passed fmt, strict Clippy, workspace tests, docs, both reduced feature checks,
+  Rust 1.88 all targets and doctests, the 30-frame window demo and audit (warnings).
+  The Linux dependency tree keeps wayland-backend/log off. Native Linux testing awaits CI.
+- Local cargo deny cleared the yanked version but still flags RUSTSEC-2026-0192
+  on ttf-parser 0.25.1. No suppression. Which upstream release will replace it
+  while retaining Wayland title text?
+
 ## M3 — Hardening (0.3.0)
 
 - [ ] Display changes, GPU switches and surface loss as events; recovery documented with the

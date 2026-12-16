@@ -4,6 +4,10 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioni
 
 ## [Unreleased]
 
+### Fixed
+
+- Update the locked Wayland dependency `owned_ttf_parser` from the yanked 0.25.1 to 0.25.3.
+
 ### Added
 
 - Window-scoped file hover and drop events with native paths and one cancellation per drag
