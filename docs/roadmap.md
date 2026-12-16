@@ -10,7 +10,7 @@ Legend: ✅ done · 🚧 in progress · 📋 planned
 |---|---|---|---|
 | M0 | 0.0.1 | Repository foundation and design | ✅ |
 | M1 | 0.1.0 | **Editor slice**: windows, `pump`, events as data, DPI, handles, focus and minimize, data directory, the scripted backend | ✅ |
-| M2 | 0.2.0 | Tools: cursor icons and grab, clipboard, IME, file drops, several windows, monitors, fullscreen, single instance | 📋 |
+| M2 | 0.2.0 | Tools: cursor icons and grab, clipboard, IME, file drops, several windows, monitors, fullscreen, single instance | 🚧 |
 | M3 | 0.3.0 | Hardening: display changes and surface loss, record and replay of event streams, soak, fuzzing, semver | 📋 |
 | M4 | 1.0.0 | Stable API, publication | 📋 |
 
@@ -65,10 +65,29 @@ What the editor needs after its shell (stages E3–E4).
 - [ ] Cursor icons (arrows, text, resize, hand, move) and confinement
 - [ ] Clipboard text, get and set (the UI's text fields)
 - [ ] IME: enable per window, preedit and commit events, the candidate window position
-- [ ] File drops (hover, drop, cancel) with paths
+- [x] Translate and script file hover/drop with paths and window-wide cancellation
+- [ ] Verify native file drags on Windows and Linux, including backend limitations
 - [ ] Several windows (detached editor panels); monitors with positions, sizes, scale factors and
       video modes; borderless fullscreen and exclusive fullscreen
 - [ ] Single-instance check on the data directory (runtime PL1, nice to have)
+
+### E4 step 1 review — 2026-12-16
+
+[Implementation diff](https://github.com/razedproduction/pragma.component-platform/compare/6a4c6b821f2c21c9781f27d5e409bd55d6dd1d98...02cbb1f684bcce093c3bb70051a4b9bb32115415)
+(`6a4c6b8..02cbb1f`, branch `codex/e4-file-drop`, link available after publication).
+
+- Additive API in the non-exhaustive event enum. `FileHovered` and `FileDropped` own a
+  `PathBuf`. winit 0.30.13 emits one pathless cancellation for a multi-file drag, so
+  `FileHoverCancelled` carries only the window. ScriptedPlatform mirrors all three events.
+- Windows passed fmt, strict Clippy and rustdoc, all-feature tests with a required display,
+  MSRV 1.88 all targets and doctests, facade checks without defaults and with scripted only,
+  and the 30-frame window example. Workspace audit passed with accepted warnings and zero
+  unsafe occurrences. Linux dependency tree confirmed the Wayland log feature is off.
+- Cargo deny failed on inherited RUSTSEC-2026-0192 and yanked owned_ttf_parser 0.25.1
+  through winit. Manifests and lockfile unchanged.
+- Translation tests inject winit events. No desktop file drag, Linux execution or hosted CI.
+  Review question: how should the editor expose import when a compositor backend delivers
+  no file events? The pinned Wayland implementation has no matching event producer.
 
 ## M3 — Hardening (0.3.0)
 
