@@ -342,6 +342,52 @@ impl ScriptedPlatform {
         self.window_event(window, PlatformEvent::TextInput { window, text })
     }
 
+    /// Hovers one file over an open window.
+    ///
+    /// ```
+    /// use pragma_platform_core::{PlatformBackend, WindowConfig};
+    /// use pragma_platform_test::ScriptedPlatform;
+    /// let mut platform = ScriptedPlatform::new();
+    /// let window = platform.create_window(&WindowConfig::new("editor"))?;
+    /// platform.hover_file(window, "scene.glb")?;
+    /// platform.cancel_file_hover(window)?;
+    /// platform.drop_file(window, "other.glb")?;
+    /// # Ok::<(), pragma_platform_core::PlatformError>(())
+    /// ```
+    pub fn hover_file(
+        &mut self,
+        window: WindowId,
+        path: impl Into<std::path::PathBuf>,
+    ) -> PlatformResult<()> {
+        self.window_event(
+            window,
+            PlatformEvent::FileHovered {
+                window,
+                path: path.into(),
+            },
+        )
+    }
+
+    /// Drops one file on an open window, with or without a preceding hover.
+    pub fn drop_file(
+        &mut self,
+        window: WindowId,
+        path: impl Into<std::path::PathBuf>,
+    ) -> PlatformResult<()> {
+        self.window_event(
+            window,
+            PlatformEvent::FileDropped {
+                window,
+                path: path.into(),
+            },
+        )
+    }
+
+    /// Cancels the entire file hover for an open window.
+    pub fn cancel_file_hover(&mut self, window: WindowId) -> PlatformResult<()> {
+        self.window_event(window, PlatformEvent::FileHoverCancelled { window })
+    }
+
     /// A mouse button went down or up over the window.
     ///
     /// # Errors

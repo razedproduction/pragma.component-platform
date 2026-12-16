@@ -564,6 +564,15 @@ impl App {
 
     fn translate_window_event(&mut self, window: WindowId, event: WindowEvent) {
         match event {
+            WindowEvent::HoveredFile(path) => {
+                self.push(PlatformEvent::FileHovered { window, path })
+            }
+            WindowEvent::DroppedFile(path) => {
+                self.push(PlatformEvent::FileDropped { window, path })
+            }
+            WindowEvent::HoveredFileCancelled => {
+                self.push(PlatformEvent::FileHoverCancelled { window })
+            }
             WindowEvent::CloseRequested => self.push(PlatformEvent::CloseRequested { window }),
             WindowEvent::Resized(size) => self.observe_resize(window, translate::size(size)),
             WindowEvent::ScaleFactorChanged { scale_factor, .. } => {
@@ -629,7 +638,7 @@ impl App {
                 window,
                 delta: translate::scroll_delta(delta),
             }),
-            // The engine renders every frame (no redraw requests); IME, file drops, touch and
+            // The engine renders every frame (no redraw requests); IME, touch and
             // the rest arrive with M2.
             _ => {}
         }
@@ -686,5 +695,39 @@ impl ApplicationHandler<WakeUp> for App {
         for window in recheck {
             self.observe_minimized(window, None);
         }
+    }
+}
+
+#[cfg(test)]
+mod file_tests {
+    use super::*;
+
+    #[test]
+    fn one_cancel_for_the_whole_drag() {
+        let mut app = App::new(None);
+        let window = WindowId::from_raw(1);
+        for event in [
+            WindowEvent::HoveredFile("a".into()),
+            WindowEvent::HoveredFile("b".into()),
+            WindowEvent::HoveredFileCancelled,
+            WindowEvent::DroppedFile("c".into()),
+        ] {
+            app.translate_window_event(window, event);
+        }
+        assert!(app.queue.iter().eq(&[
+            PlatformEvent::FileHovered {
+                window,
+                path: "a".into()
+            },
+            PlatformEvent::FileHovered {
+                window,
+                path: "b".into()
+            },
+            PlatformEvent::FileHoverCancelled { window },
+            PlatformEvent::FileDropped {
+                window,
+                path: "c".into()
+            },
+        ]));
     }
 }

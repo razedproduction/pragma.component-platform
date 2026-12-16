@@ -4,6 +4,11 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioni
 
 ## [Unreleased]
 
+### Added
+
+- Window-scoped file hover and drop events with native paths and one cancellation per drag
+  leaving a window. Scripted tests can use `hover_file`, `drop_file` and `cancel_file_hover`.
+
 ## [0.1.0] - 2026-12-10
 
 The editor slice (M1, DECISIONS #10–#16).

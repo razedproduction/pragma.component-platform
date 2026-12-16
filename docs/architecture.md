@@ -68,6 +68,7 @@ was created, #13).
 
 | Source | Event |
 |---|---|
+| file drag | One `FileHovered` or `FileDropped` per native path. A single `FileHoverCancelled` clears the whole hover for that window (winit 0.30.13). Delivery depends on OS support. Accept drops without prior hover and clear previews on drop too. |
 | close button | `CloseRequested` (the window stays open until the host closes it) |
 | size change | `Resized` with the physical size; the initial size right after creation |
 | 0 × 0 size, OS minimized state | `Minimized` / `Restored` (no zero-size `Resized`) |
