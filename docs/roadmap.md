@@ -100,6 +100,23 @@ What the editor needs after its shell (stages E3–E4).
   on ttf-parser 0.25.1. No suppression. Which upstream release will replace it
   while retaining Wayland title text?
 
+### E4 Linux build review — 2026-12-17
+
+- [Changes since 944577d](https://github.com/razedproduction/pragma.component-platform/compare/944577d...codex/e4-file-drop):
+  lock ab_glyph 0.2.33, no API or feature changes. In [CI on 944577d](https://github.com/razedproduction/pragma.component-platform/actions/runs/49936487939)
+  Ubuntu and MSRV failed because 0.2.32 accessed a now-private field in
+  owned_ttf_parser 0.25.3. Windows, cargo-deny and the workspace audit passed.
+- Windows passed fmt, strict Clippy and rustdoc, workspace tests with display required,
+  core-only and scripted checks, 1.88 all targets and doctests, the 30-frame demo and
+  workspace audit (warnings). Linux GNU cross-checks passed on pinned Rust and 1.88
+  with all targets/features, plus strict Clippy on pinned Rust. Wayland log remains off.
+  Hosted rerun, native Linux execution and desktop drag tests remain pending.
+- Local cargo deny still fails only on [RUSTSEC-2026-0192](https://rustsec.org/advisories/RUSTSEC-2026-0192.html).
+  The updated ab_glyph still needs owned_ttf_parser and thus ttf-parser. No suppression.
+  winit 0.30.13 requires sctk-adwaita 0.10.x. Its no-title option loses text and
+  crossfont requires native font libraries. Can upstream expose the pure Rust skrifa
+  renderer available in sctk-adwaita 0.12 while preserving decision #10 and MSRV?
+
 ## M3 — Hardening (0.3.0)
 
 - [ ] Display changes, GPU switches and surface loss as events; recovery documented with the

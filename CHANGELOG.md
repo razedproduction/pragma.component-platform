@@ -6,7 +6,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioni
 
 ### Fixed
 
-- Update the locked Wayland dependency `owned_ttf_parser` from the yanked 0.25.1 to 0.25.3.
+- Update the locked Wayland dependency `owned_ttf_parser` from the yanked 0.25.1 to 0.25.3
+  and pair it with `ab_glyph` 0.2.33 to restore Linux builds.
 
 ### Added
 
