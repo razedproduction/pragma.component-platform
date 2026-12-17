@@ -4,6 +4,16 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versioni
 
 ## [Unreleased]
 
+### Fixed
+
+- Update the locked Wayland dependency `owned_ttf_parser` from the yanked 0.25.1 to 0.25.3
+  and pair it with `ab_glyph` 0.2.33 to restore Linux builds.
+
+### Added
+
+- Window-scoped file hover and drop events with native paths and one cancellation per drag
+  leaving a window. Scripted tests can use `hover_file`, `drop_file` and `cancel_file_hover`.
+
 ## [0.1.0] - 2026-12-10
 
 The editor slice (M1, DECISIONS #10–#16).

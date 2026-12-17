@@ -1,5 +1,6 @@
 //! [`PlatformEvent`]: OS events as plain data (DECISIONS #5).
 
+use std::path::PathBuf;
 use std::time::Duration;
 
 use crate::{ButtonState, KeyEvent, Modifiers, PhysicalPosition, PhysicalSize, WindowId};
@@ -76,6 +77,25 @@ pub enum ScrollDelta {
 #[derive(Debug, Clone, PartialEq)]
 #[non_exhaustive]
 pub enum PlatformEvent {
+    /// One file is hovering over the window. A drag can include several files.
+    FileHovered {
+        /// The target window.
+        window: WindowId,
+        /// The native path as delivered by the backend.
+        path: PathBuf,
+    },
+    /// One file was dropped. A prior hover is not required.
+    FileDropped {
+        /// The target window.
+        window: WindowId,
+        /// The native path as delivered by the backend.
+        path: PathBuf,
+    },
+    /// The drag left the window. Clear all hovered files for this window together.
+    FileHoverCancelled {
+        /// The window the drag left.
+        window: WindowId,
+    },
     /// The user asked to close the window (the close button, Alt+F4). The window stays open
     /// until the host closes it.
     CloseRequested {
@@ -196,6 +216,9 @@ impl PlatformEvent {
     pub fn window(&self) -> Option<WindowId> {
         match self {
             Self::CloseRequested { window }
+            | Self::FileHovered { window, .. }
+            | Self::FileDropped { window, .. }
+            | Self::FileHoverCancelled { window }
             | Self::Resized { window, .. }
             | Self::ScaleFactorChanged { window, .. }
             | Self::Focused { window, .. }
@@ -384,6 +407,15 @@ mod tests {
         );
         let events = [
             PlatformEvent::CloseRequested { window },
+            PlatformEvent::FileHovered {
+                window,
+                path: "a".into(),
+            },
+            PlatformEvent::FileDropped {
+                window,
+                path: "a".into(),
+            },
+            PlatformEvent::FileHoverCancelled { window },
             PlatformEvent::Resized {
                 window,
                 size: PhysicalSize::new(1, 1),

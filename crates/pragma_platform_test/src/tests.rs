@@ -374,3 +374,37 @@ fn run_frames_stops_on_close() {
     assert_eq!(frames, 4);
     assert!(platform.windows().is_empty());
 }
+
+#[test]
+fn file_drags_are_ordered_and_scoped_to_live_windows() {
+    let mut platform = ScriptedPlatform::new();
+    let window = open(&mut platform);
+    let other = open(&mut platform);
+    platform.hover_file(window, "a").unwrap();
+    platform.drop_file(other, "ignored").unwrap();
+    platform.hover_file(window, "b").unwrap();
+    platform.cancel_file_hover(window).unwrap();
+    platform.close_window(other).unwrap();
+    assert!(
+        matches!(platform.drop_file(other, "late"), Err(PlatformError::UnknownWindow(id)) if id == other)
+    );
+    platform.drop_file(window, "models/木.glb").unwrap();
+    assert_eq!(
+        events(&mut platform),
+        [
+            PlatformEvent::FileHovered {
+                window,
+                path: "a".into()
+            },
+            PlatformEvent::FileHovered {
+                window,
+                path: "b".into()
+            },
+            PlatformEvent::FileHoverCancelled { window },
+            PlatformEvent::FileDropped {
+                window,
+                path: "models/木.glb".into()
+            },
+        ]
+    );
+}

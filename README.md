@@ -13,7 +13,8 @@ to [pragma_rhi](https://github.com/razedproduction/pragma.component-rhi)), no in
 **0.1.0: the editor slice (M1).** Windows, the runner-friendly `pump`, events as data, DPI,
 `raw-window-handle` handles, focus and minimize, cursor grab, the per-user data directory and the
 headless `ScriptedPlatform` — what stage E0 of the ecosystem's editor-first plan
-(pragma.engine `docs/roadmap.md`) needs. Clipboard, IME, file drops, monitors and fullscreen
+(pragma.engine `docs/roadmap.md`) needs. The unreleased M2 slice adds file drag events to both
+backends. Clipboard, IME, monitors and fullscreen
 come with M2. See the [roadmap](docs/roadmap.md).
 
 ## Place in the stack
